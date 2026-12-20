@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Rutina — Contador de Tandas</title>
+
+  <!-- Tipografías Google Fonts: Google Sans / Plus Jakarta Sans + Google Sans Code / JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg: #fafaf8;
+      --surface: #ffffff;
+      --surface-muted: #f1f1ed;
+      --ink: #141414;
+      --ink-soft: #52525b;
+      --accent: #e66001;
+      --accent-hover: #cf5600;
+      --accent-soft: #fff2e8;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --border: 2.5px solid var(--ink);
+      --radius-card: 12px;
+      --radius-btn: 10px;
+      --shadow-card: 4px 4px 0 var(--ink);
+      --shadow-btn: 3px 3px 0 var(--ink);
+      --shadow-btn-active: 1px 1px 0 var(--ink);
+      --font-sans: 'Google Sans', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'Google Sans Code', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      /* Grilla sutil de puntitos estilo Excalidraw / Notion */
+      background-image: radial-gradient(rgba(20, 20, 20, 0.14) 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+      line-height: 1.3;
+    }
+
+    body {
+      padding: 16px 16px 104px;
+    }
+
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    /* ==================== HEADER ==================== */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      border: var(--border);
+      border-radius: 10px;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .brand h1 {
+      font-size: clamp(1.25rem, 3.4vw, 1.6rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Botones cartoon globales */
+    .btn {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--ink);
+      background: var(--surface);
+      border: var(--border);
+      border-radius: var(--radius-btn);
+      box-shadow: var(--shadow-btn);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      user-select: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease, color 0.12s ease, opacity 0.12s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-muted);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: var(--shadow-btn-active);
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      background: var(--surface-muted);
+    }
+
+    .btn-reset-all {
+      padding: 9px 14px;
+      white-space: nowrap;
+      font-size: 0.88rem;
+    }
+
+    .btn-reset-all:hover:not(:disabled) {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--ink);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-dark {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .btn-dark:hover:not(:disabled) {
+      background: #27272a;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #b91c1c;
+    }
+
+    /* ==================== GRILLA DE TARJETAS ==================== */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 600px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 960px) {
+      .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: box-shadow 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .card.is-active {
+      box-shadow: 5px 5px 0 var(--accent);
+    }
+
+    /* Cabecera de tarjeta */
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .exercise-icon {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: var(--surface-muted);
+      border: var(--border);
+      border-radius: 10px;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .card.is-active .exercise-icon {
+      background: var(--accent-soft);
+    }
+
+    .card-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-muted);
+      color: var(--ink-soft);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+    }
+
+    .card.is-active .badge {
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+
+    /* Bloque central de lectura */
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px 8px;
+      background: var(--bg);
+      border: 2px dashed rgba(20, 20, 20, 0.22);
+      border-radius: 10px;
+      min-height: 118px;
+    }
+
+    .total-row {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .total-row.pop {
+      animation: pop 0.18s ease-out;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .total-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(2.65rem, 6.2vw, 3.35rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+    }
+
+    .card.is-active .total-value {
+      color: var(--accent);
+    }
+
+    .total-unit {
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+
+    .sets-label {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .time-hint {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    /* Bloque inferior: exactamente 3 botones */
+    .card-controls {
+      display: grid;
+      grid-template-columns: 52px 46px 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .btn-ctrl {
+      height: 50px;
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .btn-minus {
+      font-family: var(--font-mono);
+      background: var(--surface);
+    }
+
+    .btn-reset-one {
+      background: var(--surface);
+      padding: 0;
+    }
+
+    .btn-reset-one:hover:not(:disabled) {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-plus {
+      font-family: var(--font-mono);
+      font-size: 1.8rem;
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-plus:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    /* ==================== BOTÓN FLOTANTE (FAB) ==================== */
+    .fab-timer {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 40;
+      height: 58px;
+      min-width: 58px;
+      padding: 0 15px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      border: var(--border);
+      box-shadow: 4px 4px 0 var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      font-size: 1.02rem;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease, color 0.15s ease, padding 0.15s ease;
+    }
+
+    .fab-timer:hover {
+      background: var(--accent-hover);
+    }
+
+    .fab-timer:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .fab-timer.has-time {
+      background: var(--surface);
+      color: var(--ink);
+      padding: 0 16px 0 14px;
+    }
+
+    .fab-timer.has-time:hover {
+      background: var(--surface-muted);
+    }
+
+    .fab-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 1.5px solid var(--ink);
+      flex-shrink: 0;
+    }
+
+    .fab-timer.is-running .fab-dot {
+      background: #16a34a;
+      animation: pulse-dot 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.65; }
+    }
+
+    .fab-time {
+      display: none;
+    }
+
+    .fab-timer.has-time .fab-time {
+      display: inline;
+    }
+
+    /* ==================== MINI INTERFAZ CRONÓMETRO ==================== */
+    .timer-widget {
+      position: fixed;
+      right: 18px;
+      bottom: 86px;
+      z-index: 45;
+      width: min(320px, calc(100vw - 36px));
+      background: var(--surface);
+      border: var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: 5px 5px 0 var(--ink);
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      animation: slide-up 0.14s ease-out;
+    }
+
+    .timer-widget.is-open {
+      display: flex;
+    }
+
+    @media (max-width: 480px) {
+      .timer-widget {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        width: calc(100vw - 28px);
+        max-width: 340px;
+      }
+
+      @keyframes slide-up {
+        from { opacity: 0; transform: translate(-50%, 10px); }
+        to { opacity: 1; transform: translate(-50%, 0); }
+      }
+    }
+
+    @keyframes slide-up {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .timer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .timer-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .timer-status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      background: var(--surface-muted);
+    }
+
+    .timer-widget.is-running .timer-status-dot {
+      background: #16a34a;
+      animation: pulse-dot 1s ease-in-out infinite;
+    }
+
+    .timer-widget.is-paused .timer-status-dot {
+      background: var(--accent);
+    }
+
+    .btn-close-timer {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .timer-display {
+      background: var(--bg);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 14px 10px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .timer-main {
+      font-size: 2.35rem;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .timer-tenths {
+      font-size: 1.2rem;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .timer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .timer-actions .btn {
+      height: 44px;
+      font-size: 0.92rem;
+    }
+
+    /* ==================== MODAL CONFIRMACIÓN REINICIAR TODO ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(20, 20, 20, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: pop-modal 0.14s ease-out;
+    }
+
+    @keyframes pop-modal {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal h2 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-actions .btn {
+      height: 44px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header minimalista -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12h16" />
+            <rect x="2" y="8" width="3.5" height="8" rx="1" fill="#e66001" />
+            <rect x="18.5" y="8" width="3.5" height="8" rx="1" fill="#e66001" />
+            <path d="M6.5 9.5v5" />
+            <path d="M17.5 9.5v5" />
+          </svg>
+        </div>
+        <h1>Mi Rutina</h1>
+      </div>
+
+      <button type="button" id="btnResetAll" class="btn btn-reset-all" aria-label="Reiniciar todos los ejercicios">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span>Reiniciar todo</span>
+      </button>
+    </header>
+
+    <!-- Grilla de 6 tarjetas de ejercicios -->
+    <main class="grid" id="exerciseGrid" aria-label="Ejercicios de la rutina"></main>
+  </div>
+
+  <!-- Mini interfaz flotante del cronómetro (NO bloquea la pantalla) -->
+  <section
+    class="timer-widget"
+    id="timerWidget"
+    role="dialog"
+    aria-label="Cronómetro"
+    aria-hidden="true"
+  >
+    <div class="timer-head">
+      <div class="timer-label">
+        <span class="timer-status-dot" aria-hidden="true"></span>
+        <span>Cronómetro</span>
+      </div>
+      <button
+        type="button"
+        id="btnCloseTimer"
+        class="btn btn-close-timer"
+        aria-label="Salir sin reiniciar"
+        title="Salir sin reiniciar"
+      >×</button>
+    </div>
+
+    <div class="timer-display" aria-live="off">
+      <span class="timer-main" id="timerMain">00:00</span>
+      <span class="timer-tenths" id="timerTenths">.0</span>
+    </div>
+
+    <div class="timer-actions">
+      <button type="button" id="btnTimerToggle" class="btn btn-accent">Iniciar</button>
+      <button type="button" id="btnTimerReset" class="btn">Reiniciar</button>
+    </div>
+  </section>
+
+  <!-- Botón flotante (FAB) para abrir/ocultar el cronómetro -->
+  <button
+    type="button"
+    id="fabTimer"
+    class="fab-timer"
+    aria-label="Abrir cronómetro"
+    aria-expanded="false"
+    aria-controls="timerWidget"
+  >
+    <span class="fab-dot" aria-hidden="true"></span>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="13" r="8" />
+      <path d="M12 9v4l2.5 2.5" />
+      <path d="M9 2h6" />
+      <path d="M12 2v3" />
+    </svg>
+    <span class="fab-time" id="fabTime">00:00</span>
+  </button>
+
+  <!-- Modal cartoon de confirmación para reiniciar todo -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal">
+      <h2 id="confirmTitle">¿Reiniciar todos los ejercicios a 0?</h2>
+      <div class="modal-actions">
+        <button type="button" id="btnCancelReset" class="btn">Cancelar</button>
+        <button type="button" id="btnConfirmReset" class="btn btn-danger">Reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_SETS_KEY = 'rutina_contadores_v1';
+      const STORAGE_TIMER_KEY = 'rutina_cronometro_v1';
+
+      // Definición fija de los 6 ejercicios en el orden exacto
+      const EXERCISES = [
+        {
+          id: 'dominadas',
+          name: 'Dominadas',
+          perSet: 7,
+          unit: 'rep',
+          badge: '7 rep / tanda',
+          isTime: false,
+          icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 5h18" stroke="#e66001" stroke-width="2.8" />
+            <circle cx="12" cy="9.5" r="2" />
+            <path d="M7.5 5l2.5 6" />
+            <path d="M16.5 5L14 11" />
+            <path d="M10 11h4v5h-4z" />
+            <path d="M10.5 16v4" />
+            <path d="M13.5 16v4" />
+          </svg>`
+        },
+        {
+          id: 'abdominales',
+          name: 'Abdominales',
+          perSet: 11,
+          unit: 'rep',
+          badge: '11 rep / tanda',
+          isTime: false,
+          icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 18h18" stroke="#e66001" stroke-width="2.4" />
+            <circle cx="6.5" cy="9.5" r="2" />
+            <path d="M8 11l3 5" />
+            <path d="M11 16l4-4 4 6" />
+            <path d="M8.5 12.5l3-2.5" />
+          </svg>`
+        },
+        {
+          id: 'fondos',
+          name: 'Fondos',
+          perSet: 7,
+          unit: 'rep',
+          badge: '7 rep / tanda',
+          isTime: false,
+          icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 13v7M20 13v7" stroke="#e66001" stroke-width="2.6" />
+            <path d="M3 13h4M17 13h4" stroke="#e66001" stroke-width="2.6" />
+            <circle cx="12" cy="6.5" r="2" />
+            <path d="M12 8.5v6" />
+            <path d="M12 10l-4 1-1.5 2" />
+            <path d="M12 10l4 1 1.5 2" />
+            <path d="M12 14.5l-2 4.5M12 14.5l2 4.5" />
+          </svg>`
+        },
+        {
+          id: 'sentadillas',
+          name: 'Sentadillas',
+          perSet: 30,
+          unit: 'rep',
+          badge: '30 rep / tanda',
+          isTime: false,
+          icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="5.5" r="2" />
+            <path d="M12 7.5l-2 5.5" />
+            <path d="M10 13l5 1-1.5 5" />
+            <path d="M10 13l-2.5 5.5" />
+            <path d="M11.2 9.2l4.3 1.3" stroke="#e66001" stroke-width="2.4" />
+          </svg>`
+        },
+        {
+          id: 'plancha',
+          name: 'Plancha',
+          perSetCents: 125, // 1,25 min exactos en enteros para evitar punto flotante
+          secondsPerSet: 75,
+          unit: 'min',
+          badge: '1,25 min / tanda',
+          isTime: true,
+          icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 18h20" stroke="#e66001" stroke-width="2.4" />
+            <circle cx="5.5" cy="11.5" r="1.8" />
+            <path d="M7.5 12.5L18.5 15" />
+            <path d="M7.5 12.5L6.5 17.5" />
+            <path d="M18.5 15l1.5 3" />
+          </svg>`
+        },
+        {
+          id: 'soga',
+          name: 'Saltos de soga',
+          perSetCents: 125, // 1,25 min exactos en enteros
+          secondsPerSet: 75,
+          unit: 'min',
+          badge: '1,25 min / tanda',
+          isTime: true,
+          icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 17c0-9 12-9 12 0" stroke="#e66001" stroke-width="2.4" />
+            <rect x="4" y="16.5" width="3.2" height="5" rx="1" fill="#141414" />
+            <rect x="16.8" y="16.5" width="3.2" height="5" rx="1" fill="#141414" />
+            <circle cx="12" cy="9.5" r="1.7" />
+            <path d="M12 11.5v4" />
+            <path d="M10.5 18l1.5-2.5 1.5 2.5" />
+          </svg>`
+        }
+      ];
+
+      // Estado de contadores
+      let counts = loadCounts();
+
+      // Estado del cronómetro
+      let timerState = loadTimerState();
+      let timerOpen = false;
+      let timerIntervalId = null;
+
+      // Referencias DOM
+      const gridEl = document.getElementById('exerciseGrid');
+      const btnResetAll = document.getElementById('btnResetAll');
+      const confirmModal = document.getElementById('confirmModal');
+      const btnCancelReset = document.getElementById('btnCancelReset');
+      const btnConfirmReset = document.getElementById('btnConfirmReset');
+
+      const fabTimer = document.getElementById('fabTimer');
+      const fabTime = document.getElementById('fabTime');
+      const timerWidget = document.getElementById('timerWidget');
+      const btnCloseTimer = document.getElementById('btnCloseTimer');
+      const timerMain = document.getElementById('timerMain');
+      const timerTenths = document.getElementById('timerTenths');
+      const btnTimerToggle = document.getElementById('btnTimerToggle');
+      const btnTimerReset = document.getElementById('btnTimerReset');
+
+      /* ==================== HELPERS DE STORAGE ==================== */
+      function loadCounts() {
+        const defaults = {};
+        EXERCISES.forEach((ex) => { defaults[ex.id] = 0; });
+        try {
+          const raw = localStorage.getItem(STORAGE_SETS_KEY);
+          if (!raw) return defaults;
+          const parsed = JSON.parse(raw);
+          EXERCISES.forEach((ex) => {
+            const val = parseInt(parsed[ex.id], 10);
+            defaults[ex.id] = Number.isFinite(val) && val > 0 ? val : 0;
+          });
+        } catch (_) {
+          // Ignorar errores de acceso a localStorage
+        }
+        return defaults;
+      }
+
+      function saveCounts() {
+        try {
+          localStorage.setItem(STORAGE_SETS_KEY, JSON.stringify(counts));
+        } catch (_) {}
+      }
+
+      function loadTimerState() {
+        const fallback = { acumuladoMs: 0, corriendo: false, inicioTimestamp: null };
+        try {
+          const raw = localStorage.getItem(STORAGE_TIMER_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          const acumuladoMs = Number.isFinite(parsed.acumuladoMs) && parsed.acumuladoMs >= 0 ? parsed.acumuladoMs : 0;
+          const corriendo = Boolean(parsed.corriendo);
+          const inicioTimestamp = corriendo && Number.isFinite(parsed.inicioTimestamp) ? parsed.inicioTimestamp : null;
+          return {
+            acumuladoMs,
+            corriendo: corriendo && inicioTimestamp !== null,
+            inicioTimestamp
+          };
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function saveTimerState() {
+        try {
+          localStorage.setItem(STORAGE_TIMER_KEY, JSON.stringify(timerState));
+        } catch (_) {}
+      }
+
+      /* ==================== FORMATEO ==================== */
+      function formatMinutesFromCents(totalCents) {
+        if (totalCents === 0) return '0';
+        const intPart = Math.floor(totalCents / 100);
+        const decPart = totalCents % 100;
+        if (decPart === 0) return String(intPart);
+        return intPart + ',' + String(decPart).padStart(2, '0');
+      }
+
+      function formatSecondsToMMSS(totalSeconds) {
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = totalSeconds % 60;
+        return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+      }
+
+      function getExerciseDisplay(ex, sets) {
+        if (ex.isTime) {
+          const totalCents = sets * ex.perSetCents;
+          const totalSeconds = sets * ex.secondsPerSet;
+          return {
+            totalText: formatMinutesFromCents(totalCents),
+            setsText: sets === 1 ? '1 tanda' : `${sets} tandas`,
+            hintText: formatSecondsToMMSS(totalSeconds)
+          };
+        }
+        return {
+          totalText: String(sets * ex.perSet),
+          setsText: sets === 1 ? '1 tanda' : `${sets} tandas`,
+          hintText: ''
+        };
+      }
+
+      /* ==================== RENDER DE TARJETAS ==================== */
+      function buildCards() {
+        gridEl.innerHTML = EXERCISES.map((ex) => {
+          const sets = counts[ex.id] || 0;
+          const data = getExerciseDisplay(ex, sets);
+          const activeClass = sets > 0 ? ' is-active' : '';
+          const disabledAttr = sets === 0 ? ' disabled' : '';
+
+          return `
+            <article class="card${activeClass}" data-id="${ex.id}">
+              <div class="card-head">
+                <div class="exercise-icon" aria-hidden="true">${ex.icon}</div>
+                <div class="card-title-wrap">
+                  <h2 class="card-title">${ex.name}</h2>
+                  <span class="badge">${ex.badge}</span>
+                </div>
+              </div>
+
+              <div class="card-body">
+                <div class="total-row" data-role="total-row">
+                  <span class="total-value" data-role="total-value">${data.totalText}</span>
+                  <span class="total-unit">${ex.unit}</span>
+                </div>
+                <div class="sets-label" data-role="sets-label">${data.setsText}</div>
+                ${ex.isTime ? `<div class="time-hint" data-role="time-hint">${data.hintText}</div>` : ''}
+              </div>
+
+              <div class="card-controls">
+                <button
+                  type="button"
+                  class="btn btn-ctrl btn-minus"
+                  data-action="dec"
+                  data-id="${ex.id}"
+                  aria-label="Restar 1 tanda de ${ex.name}"${disabledAttr}
+                >−</button>
+
+                <button
+                  type="button"
+                  class="btn btn-ctrl btn-reset-one"
+                  data-action="reset"
+                  data-id="${ex.id}"
+                  aria-label="Reiniciar ${ex.name}"
+                  title="Reiniciar ejercicio"${disabledAttr}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                    <path d="M3 3v5h5" />
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-ctrl btn-plus"
+                  data-action="inc"
+                  data-id="${ex.id}"
+                  aria-label="Sumar 1 tanda de ${ex.name}"
+                >+</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function updateCard(exId, animatePop) {
+        const ex = EXERCISES.find((item) => item.id === exId);
+        if (!ex) return;
+        const card = gridEl.querySelector(`.card[data-id="${exId}"]`);
+        if (!card) return;
+
+        const sets = counts[exId] || 0;
+        const data = getExerciseDisplay(ex, sets);
+
+        card.classList.toggle('is-active', sets > 0);
+        card.querySelector('[data-role="total-value"]').textContent = data.totalText;
+        card.querySelector('[data-role="sets-label"]').textContent = data.setsText;
+
+        const hintEl = card.querySelector('[data-role="time-hint"]');
+        if (hintEl) hintEl.textContent = data.hintText;
+
+        const decBtn = card.querySelector('[data-action="dec"]');
+        const resetBtn = card.querySelector('[data-action="reset"]');
+        decBtn.disabled = sets === 0;
+        resetBtn.disabled = sets === 0;
+
+        if (animatePop) {
+          const totalRow = card.querySelector('[data-role="total-row"]');
+          totalRow.classList.remove('pop');
+          void totalRow.offsetWidth; // reinicia animación
+          totalRow.classList.add('pop');
+        }
+      }
+
+      gridEl.addEventListener('click', (event) => {
+        const btn = event.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+
+        if (action === 'inc') {
+          counts[id] = (counts[id] || 0) + 1;
+          saveCounts();
+          updateCard(id, true);
+        } else if (action === 'dec') {
+          if ((counts[id] || 0) > 0) {
+            counts[id] -= 1;
+            saveCounts();
+            updateCard(id, true);
+          }
+        } else if (action === 'reset') {
+          if ((counts[id] || 0) > 0) {
+            counts[id] = 0;
+            saveCounts();
+            updateCard(id, false);
+          }
+        }
+      });
+
+      /* ==================== MODAL REINICIAR TODO ==================== */
+      function openConfirmModal() {
+        confirmModal.classList.add('is-open');
+        btnConfirmReset.focus();
+      }
+
+      function closeConfirmModal() {
+        confirmModal.classList.remove('is-open');
+      }
+
+      btnResetAll.addEventListener('click', openConfirmModal);
+      btnCancelReset.addEventListener('click', closeConfirmModal);
+
+      confirmModal.addEventListener('click', (event) => {
+        if (event.target === confirmModal) closeConfirmModal();
+      });
+
+      btnConfirmReset.addEventListener('click', () => {
+        EXERCISES.forEach((ex) => {
+          counts[ex.id] = 0;
+          updateCard(ex.id, false);
+        });
+        saveCounts();
+        closeConfirmModal();
+      });
+
+      /* ==================== CRONÓMETRO ==================== */
+      function getElapsedMs() {
+        if (timerState.corriendo && timerState.inicioTimestamp !== null) {
+          return timerState.acumuladoMs + Math.max(0, Date.now() - timerState.inicioTimestamp);
+        }
+        return timerState.acumuladoMs;
+      }
+
+      function formatTimerParts(ms) {
+        const totalTenths = Math.floor(ms / 100);
+        const tenths = totalTenths % 10;
+        const totalSeconds = Math.floor(totalTenths / 10);
+        const hours = Math.floor(totalSeconds / 3600);
+        const mins = Math.floor((totalSeconds % 3600) / 60);
+        const secs = totalSeconds % 60;
+
+        const main = hours > 0
+          ? `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+          : `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+        return { main, tenths: `.${tenths}` };
+      }
+
+      function renderTimerUI() {
+        const elapsed = getElapsedMs();
+        const { main, tenths } = formatTimerParts(elapsed);
+
+        timerMain.textContent = main;
+        timerTenths.textContent = tenths;
+        fabTime.textContent = main;
+
+        const hasTime = elapsed > 0 || timerState.corriendo;
+        fabTimer.classList.toggle('has-time', hasTime);
+        fabTimer.classList.toggle('is-running', timerState.corriendo);
+
+        timerWidget.classList.toggle('is-running', timerState.corriendo);
+        timerWidget.classList.toggle('is-paused', !timerState.corriendo && elapsed > 0);
+
+        if (timerState.corriendo) {
+          btnTimerToggle.textContent = 'Pausar';
+          btnTimerToggle.classList.remove('btn-accent');
+          btnTimerToggle.classList.add('btn-dark');
+        } else {
+          btnTimerToggle.textContent = elapsed > 0 ? 'Reanudar' : 'Iniciar';
+          btnTimerToggle.classList.add('btn-accent');
+          btnTimerToggle.classList.remove('btn-dark');
+        }
+      }
+
+      function ensureTimerTick() {
+        if (timerState.corriendo && timerIntervalId === null) {
+          timerIntervalId = setInterval(renderTimerUI, 100);
+        } else if (!timerState.corriendo && timerIntervalId !== null) {
+          clearInterval(timerIntervalId);
+          timerIntervalId = null;
+        }
+      }
+
+      function setTimerOpen(open) {
+        timerOpen = open;
+        timerWidget.classList.toggle('is-open', timerOpen);
+        timerWidget.setAttribute('aria-hidden', String(!timerOpen));
+        fabTimer.setAttribute('aria-expanded', String(timerOpen));
+        fabTimer.setAttribute('aria-label', timerOpen ? 'Ocultar cronómetro sin reiniciar' : 'Abrir cronómetro');
+      }
+
+      fabTimer.addEventListener('click', () => {
+        setTimerOpen(!timerOpen);
+      });
+
+      btnCloseTimer.addEventListener('click', () => {
+        setTimerOpen(false);
+      });
+
+      btnTimerToggle.addEventListener('click', () => {
+        if (timerState.corriendo) {
+          timerState.acumuladoMs = getElapsedMs();
+          timerState.corriendo = false;
+          timerState.inicioTimestamp = null;
+        } else {
+          timerState.corriendo = true;
+          timerState.inicioTimestamp = Date.now();
+        }
+        saveTimerState();
+        ensureTimerTick();
+        renderTimerUI();
+      });
+
+      btnTimerReset.addEventListener('click', () => {
+        timerState.acumuladoMs = 0;
+        timerState.corriendo = false;
+        timerState.inicioTimestamp = null;
+        saveTimerState();
+        ensureTimerTick();
+        renderTimerUI();
+      });
+
+      // Tecla Escape para cerrar modal o minimizar el cronómetro sin reiniciarlo
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        if (confirmModal.classList.contains('is-open')) {
+          closeConfirmModal();
+        } else if (timerOpen) {
+          setTimerOpen(false);
+        }
+      });
+
+      // Sincronizar UI al volver a la pestaña en celular
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) renderTimerUI();
+      });
+
+      // Inicialización
+      buildCards();
+      renderTimerUI();
+      ensureTimerTick();
+    })();
+  </script>
+</body>
+</html>
